@@ -82,7 +82,9 @@ mkMesonLibrary (finalAttrs: {
   mesonFlags = [
     (lib.mesonEnable "seccomp-sandboxing" stdenv.hostPlatform.isLinux)
     (lib.mesonBool "embedded-sandbox-shell" embeddedSandboxShell)
-    (lib.mesonEnable "s3-aws-auth" withAWS)
+    # aws-crt-cpp uses cmake for dependency lookup which fails in cross
+    # builds because cmake for the host platform is not available.
+    (lib.mesonEnable "s3-aws-auth" (withAWS && stdenv.hostPlatform == stdenv.buildPlatform))
   ]
   ++ lib.optionals withSandboxShell [
     (lib.mesonOption "sandbox-shell" sandboxShell)
