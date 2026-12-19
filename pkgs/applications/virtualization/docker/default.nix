@@ -268,7 +268,12 @@ let
       );
 
       # Older versions' manpage script needs network access to vendor go-md2man
-      withManPages = lib.versionAtLeast version "29";
+      # `make manpages` executes a just-built binary; skip it when
+      # cross-compiling, the build farm has no emulation for foreign
+      # platforms (exec format error on riscv64).
+      withManPages =
+        lib.versionAtLeast version "29"
+        && stdenv.buildPlatform.canExecute stdenv.hostPlatform;
     in
     buildGoModule (
       {
