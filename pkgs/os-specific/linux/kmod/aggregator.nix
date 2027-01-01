@@ -43,10 +43,14 @@ buildEnv {
         cd -- "$out/lib/modules/$kernelVersion"
 
         # Merge the single‐module certificates for external modules.
+        # TUM: external modules built outside the kernel's signing flow
+        # (e.g. coyote-driver) ship no .cer; skip those instead of failing.
         cp --no-preserve=mode,ownership --remove-destination \
           -- "$(readlink -f modules.cer)" modules.cer
         sed "1,$(wc -l < modules.order)d; s/\.ko.*/.ko.cer/" modules.dep \
-            | xargs -d'\n' cat >> modules.cer
+            | while read -r f; do
+                if [ -f "$f" ]; then cat "$f"; fi
+              done >> modules.cer
     fi
   '';
 }
